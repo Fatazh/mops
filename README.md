@@ -17,7 +17,7 @@ Tanpa Next.js, tanpa Nuxt, tanpa fitur Amplop Digital, dan tanpa RSVP — fokus 
 - **Kirim Ucapan (Supabase)**: form doa dan ucapan yang tervalidasi di server (`POST /api/wishes`), aman terhadap XSS, dan langsung tersimpan ke tabel `public.wishes`.
 - **Auto-Detect Adapter Deployment**: [astro.config.mjs](./astro.config.mjs) otomatis memilih:
   - **Vercel** (`@astrojs/vercel`) saat `VERCEL=1` atau `DEPLOY_TARGET=vercel`
-  - **Cloudflare Pages** (`@astrojs/cloudflare`) saat `CF_PAGES=1` atau `DEPLOY_TARGET=cloudflare`
+  - **Cloudflare Workers/Pages** (`@astrojs/cloudflare`) saat `WORKERS_CI=1`, `CF_PAGES=1`, atau `DEPLOY_TARGET=cloudflare`
   - **Node standalone** (`@astrojs/node`) untuk menjalankan build lokal
 
 ## Menjalankan Secara Lokal
@@ -77,7 +77,7 @@ Uji tautan tamu:
 - `http://localhost:4321/putri_majid?to=Budi+Santoso`
 - `http://localhost:4321/putri_majid#to=Keluarga+Ahmad`
 
-## Deploy ke Vercel atau Cloudflare Pages
+## Deploy ke Vercel atau Cloudflare
 
 Karena sudah memakai **Supabase**, tidak perlu hosting database tambahan!
 
@@ -94,21 +94,23 @@ Karena sudah memakai **Supabase**, tidak perlu hosting database tambahan!
    - `PUBLIC_DEFAULT_SLUG` = `putri_majid`
 5. Klik **Deploy**.
 
-### Opsi B — Deploy ke Cloudflare Pages
+### Opsi B — Deploy ke Cloudflare Workers
+
+Konfigurasinya ada di [wrangler.jsonc](./wrangler.jsonc).
 
 1. Push repo ke GitHub/GitLab.
-2. Di Cloudflare Dashboard → **Workers & Pages → Create → Pages → Connect to Git**.
+2. Di Cloudflare Dashboard → **Workers & Pages → Create** → hubungkan repo ini.
 3. Pengaturan build:
-   - **Framework preset**: `Astro`
    - **Build command**: `npm run build`
-   - **Build output directory**: `dist`
-4. Tambahkan Environment Variables (Production & Preview):
+   - **Deploy command**: `npx wrangler deploy`
+4. Setelah deploy pertama, isi **Settings → Variables and Secrets** milik Worker (bukan variabel di bagian Build):
    - `SUPABASE_URL`
    - `SUPABASE_KEY`
    - `SUPABASE_STORAGE_BUCKET` = `wedding-photos`
-   - `PUBLIC_SITE_URL` = `https://www.mop.my.id`
+   - `PUBLIC_SITE_URL` = alamat website, misalnya `https://www.mop.my.id`
    - `PUBLIC_DEFAULT_SLUG` = `putri_majid`
-5. Di **Settings → Functions**, aktifkan **Compatibility flag**: `nodejs_compat`, lalu klik **Deploy**.
+
+Cloudflare Pages juga didukung: framework `Astro`, build `npm run build`, output `dist`, dengan variabel yang sama.
 
 ## Menguji Build Lokal (PowerShell)
 
@@ -119,7 +121,7 @@ npm run build
 # Vercel
 $env:DEPLOY_TARGET="vercel"; npm run build; Remove-Item Env:DEPLOY_TARGET
 
-# Cloudflare Pages
+# Cloudflare
 $env:DEPLOY_TARGET="cloudflare"; npm run build; Remove-Item Env:DEPLOY_TARGET
 ```
 

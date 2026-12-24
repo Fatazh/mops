@@ -3,7 +3,7 @@ import svelte from '@astrojs/svelte';
 
 const deployTarget =
   process.env.DEPLOY_TARGET ||
-  (process.env.CF_PAGES === '1'
+  (process.env.CF_PAGES === '1' || process.env.WORKERS_CI === '1'
     ? 'cloudflare'
     : process.env.VERCEL === '1'
       ? 'vercel'

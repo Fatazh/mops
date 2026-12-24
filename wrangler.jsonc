@@ -1,0 +1,9 @@
+{
+  "name": "mops",
+  "main": "dist/_worker.js/index.js",
+  "compatibility_date": "2025-09-01",
+  "compatibility_flags": ["nodejs_compat"],
+  // Tanpa ini setiap deploy menghapus variabel yang diisi di dashboard Cloudflare
+  "keep_vars": true,
+  "assets": { "binding": "ASSETS", "directory": "./dist" }
+}
