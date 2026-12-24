@@ -503,14 +503,33 @@ const inv = viewModel.record;
     jumpToStageProgress(0);
   });
 
+  // Browser melarang suara sebelum tamu menyentuh halaman: coba langsung, lalu ulangi pada sentuhan pertama
+  const waitGesture = new AbortController();
+  for (const type of ['click', 'touchend', 'keydown']) {
+    document.addEventListener(
+      type,
+      (event) => {
+        if (audioBtn?.contains(event.target as Node)) return;
+        startMusic();
+        // touchend dari gerakan menggulir belum tentu dihitung sebagai izin
+        if (song ? !song.paused : type !== 'touchend') waitGesture.abort();
+      },
+      { signal: waitGesture.signal },
+    );
+  }
+
   audioBtn?.addEventListener('click', () => {
+    waitGesture.abort();
     if (song && !song.paused) song.pause();
     else if (song) startMusic();
     else applyAudioUi(chime.toggle());
   });
 
   if (song) {
-    song.addEventListener('play', () => applyAudioUi(true));
+    song.addEventListener('play', () => {
+      waitGesture.abort();
+      applyAudioUi(true);
+    });
     song.addEventListener('pause', () => applyAudioUi(false));
 
     // Ponsel tetap memutar lagu saat tamu pindah aplikasi atau mengunci layar
@@ -521,6 +540,8 @@ const inv = viewModel.record;
         song.pause();
       } else if (resume) startMusic();
     });
+
+    startMusic();
   }
 
   // Floating Pill Nav: lompat mulus ke Beat 0 / Beat 3 di dalam stage
