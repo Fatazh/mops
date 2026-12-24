@@ -35,8 +35,8 @@ const pageTitle = inv
 
 const pageDescription = inv
   ? guestName
-    ? `Kepada Yth. ${guestName}, kami mengundang Anda pada pernikahan ${inv.couple_short} (${inv.date_label_long} · ${inv.city_pair}).`
-    : `Dengan penuh syukur, kami mengundang Anda pada pernikahan ${inv.couple_short} — ${inv.date_label_long} di ${inv.city_pair}.`
+    ? `Kepada Yth. ${guestName}, kami mengundang Anda pada pernikahan ${inv.couple_short} (${inv.date_label_long}).`
+    : `Dengan penuh syukur, kami mengundang Anda pada pernikahan ${inv.couple_short} (${inv.date_label_long}).`
   : 'Tautan undangan pernikahan yang Anda buka belum tersedia atau belum dipublikasikan.';
 
 const ogUrl = `${siteUrl}${Astro.url.pathname}${Astro.url.search}`;

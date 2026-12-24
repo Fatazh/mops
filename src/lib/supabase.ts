@@ -77,7 +77,7 @@ export function createSupabaseClient(runtimeEnv?: RuntimeEnv): SupabaseClient | 
 }
 
 /**
- * Mengubah nilai kolom foto menjadi URL siap pakai:
+ * Mengubah nilai kolom foto atau lagu menjadi URL siap pakai:
  * - Kosong -> fallback lokal
  * - URL penuh https://... atau path absolut /images/... -> dipakai langsung
  * - Nama file/path relatif (mis. hero-pendopo.jpg) -> URL publik Supabase Storage
@@ -158,18 +158,16 @@ function mapInvitationRow(row: Record<string, unknown>): InvitationRecord {
     wedding_date: String(row.wedding_date || DEFAULT_INVITATION.wedding_date),
     date_label_long: String(row.date_label_long || ''),
     date_label_short: String(row.date_label_short || ''),
-    city_pair: String(row.city_pair || ''),
     opening_quote: String(row.opening_quote || ''),
     opening_cite: String(row.opening_cite || ''),
     hero_photo: String(row.hero_photo || ''),
     couple_photo: String(row.couple_photo || ''),
     detail_photo: String(row.detail_photo || ''),
+    song: String(row.song || ''),
     bride_name: String(row.bride_name || ''),
     bride_parents: String(row.bride_parents || ''),
-    bride_ig: String(row.bride_ig || '').replace(/^@+/, ''),
     groom_name: String(row.groom_name || ''),
     groom_parents: String(row.groom_parents || ''),
-    groom_ig: String(row.groom_ig || '').replace(/^@+/, ''),
     events: normalizeEvents(row.events),
     story: normalizeStory(row.story),
     is_published: Boolean(row.is_published),
@@ -213,6 +211,7 @@ function buildViewModel(
     heroOgUrl,
     couplePhotoUrl,
     detailPhotoUrl,
+    songUrl: resolvePhotoUrl(record.song, '', runtimeEnv),
     isDemoFallback,
   };
 }

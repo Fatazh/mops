@@ -40,7 +40,7 @@ const displayGuest = guestName || 'Tamu Undangan';
       <div class="im-hero-copy">
         <p class="im-kicker">Walimatul Ursy</p>
         <h2 class="im-hero-title">{inv.couple_short}</h2>
-        <p class="im-hero-meta">{inv.date_label_long} · {inv.city_pair}</p>
+        <p class="im-hero-meta">{inv.date_label_long}</p>
         <p class="im-hero-greeting">
           Selamat datang, <strong data-guest-target>{displayGuest}</strong>.
         </p>
@@ -76,7 +76,6 @@ const displayGuest = guestName || 'Tamu Undangan';
             <span class="im-portrait-sheen" aria-hidden="true"></span>
           </div>
           <div class="im-portrait-meta">
-            <span>{inv.city_pair}</span>
             <span>{inv.date_label_short}</span>
           </div>
         </div>
@@ -87,16 +86,6 @@ const displayGuest = guestName || 'Tamu Undangan';
             <span class="im-person-role">Mempelai Wanita</span>
             <h2 class="im-person-name">{inv.bride_name}</h2>
             <p class="im-person-parents">{inv.bride_parents}</p>
-            {inv.bride_ig && (
-              <a
-                class="im-person-ig"
-                href={`https://instagram.com/${inv.bride_ig}`}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                @{inv.bride_ig}
-              </a>
-            )}
           </div>
 
           <div class="im-person-sep" aria-hidden="true">
@@ -109,16 +98,6 @@ const displayGuest = guestName || 'Tamu Undangan';
             <span class="im-person-role">Mempelai Pria</span>
             <h2 class="im-person-name">{inv.groom_name}</h2>
             <p class="im-person-parents">{inv.groom_parents}</p>
-            {inv.groom_ig && (
-              <a
-                class="im-person-ig"
-                href={`https://instagram.com/${inv.groom_ig}`}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                @{inv.groom_ig}
-              </a>
-            )}
           </div>
         </div>
       </div>
@@ -151,7 +130,7 @@ const displayGuest = guestName || 'Tamu Undangan';
         <div class="im-gate-names">
           <p class="im-gate-kicker">Walimatul Ursy</p>
           <h1 class="im-gate-title">{inv.couple_short}</h1>
-          <p class="im-gate-date">{inv.date_label_long}<br />{inv.city_pair}</p>
+          <p class="im-gate-date">{inv.date_label_long}</p>
         </div>
 
         <div class="im-gate-guest">
@@ -420,7 +399,7 @@ const displayGuest = guestName || 'Tamu Undangan';
 
   .im-portrait-meta {
     display: flex;
-    justify-content: space-between;
+    justify-content: center;
     padding-top: 0.65rem;
     font-size: 0.68rem;
     letter-spacing: 0.2em;
@@ -460,18 +439,6 @@ const displayGuest = guestName || 'Tamu Undangan';
     font-size: clamp(0.84rem, 1.5vw, 0.94rem);
     color: rgba(244, 237, 224, 0.8);
     max-width: 48ch;
-  }
-
-  .im-person-ig {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    font-size: 0.8rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    color: var(--brass-bright);
-    text-decoration: none;
-    border-bottom: 1px solid rgba(223, 193, 132, 0.4);
   }
 
   .im-person-sep {
@@ -521,7 +488,7 @@ const displayGuest = guestName || 'Tamu Undangan';
 
   /* Lapisan Gunungan 3D */
   .im-doors-layer {
-    --gh: calc(100svh - 27.5rem);
+    --gh: calc(100svh - 26rem);
     --gt: 4.75rem;
     --gw: calc(var(--gh) * 0.6025);
     position: absolute;
@@ -793,11 +760,6 @@ const displayGuest = guestName || 'Tamu Undangan';
       font-size: 0.8rem;
       line-height: 1.45;
       margin-top: 0.2rem;
-    }
-
-    .im-person-ig {
-      min-height: 44px;
-      font-size: 0.78rem;
     }
 
     .im-person-sep {

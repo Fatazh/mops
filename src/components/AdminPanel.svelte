@@ -140,6 +140,26 @@
     }
   }
 
+  async function uploadSong(event: Event) {
+    const input = event.currentTarget as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    const ext = file.name.match(/\.(mp3|m4a)$/i)?.[1].toLowerCase();
+    if (!ext) return fail('Lagu harus berupa berkas MP3 atau M4A.');
+    if (file.size > 10 * 1024 * 1024) return fail('Lagu lebih dari 10 MB. Potong atau kecilkan dulu, idealnya di bawah 3 MB.');
+    busy = true;
+    notice = null;
+    const path = `${form.slug}/lagu-${Date.now()}.${ext}`;
+    const { error } = await supabase.storage
+      .from(bucket)
+      .upload(path, file, { contentType: ext === 'mp3' ? 'audio/mpeg' : 'audio/mp4', cacheControl: '31536000' });
+    busy = false;
+    if (error) return fail('Lagu gagal diunggah. Periksa koneksi atau masuk kembali.');
+    form.song = path;
+    notice = { ok: true, text: 'Lagu terunggah. Tekan Simpan agar diputar di undangan.' };
+  }
+
   async function save(event: SubmitEvent) {
     event.preventDefault();
     notice = null;
@@ -152,18 +172,16 @@
       .from('invitations')
       .update({
         couple_short: rest.couple_short,
-        city_pair: rest.city_pair,
         opening_quote: rest.opening_quote,
         opening_cite: rest.opening_cite,
         hero_photo: rest.hero_photo,
         couple_photo: rest.couple_photo,
         detail_photo: rest.detail_photo,
+        song: rest.song, // undefined (kolom belum ada) tidak ikut terkirim
         bride_name: rest.bride_name,
         bride_parents: rest.bride_parents,
-        bride_ig: rest.bride_ig,
         groom_name: rest.groom_name,
         groom_parents: rest.groom_parents,
-        groom_ig: rest.groom_ig,
         is_published: rest.is_published,
         story: rest.story,
         wedding_date: wibToIso(wedding_date),
@@ -242,6 +260,7 @@
       <a href="#umum">Umum</a>
       <a href="#mempelai">Mempelai</a>
       <a href="#foto">Foto</a>
+      <a href="#lagu">Lagu</a>
       <a href="#acara">Acara</a>
       <a href="#cerita">Cerita</a>
       <a href="#kirim">Kirim WA</a>
@@ -253,7 +272,6 @@
         <h2>Umum</h2>
         <div class="fields">
           <label>Nama panggilan berdua <input bind:value={form.couple_short} required /></label>
-          <label>Kota <input bind:value={form.city_pair} /></label>
           <label>Tanggal dan jam hitung mundur (WIB) <input type="datetime-local" bind:value={form.wedding_date} required /></label>
           <label class="check"><input type="checkbox" bind:checked={form.is_published} /> Undangan bisa dibuka tamu</label>
           <label class="wide">Ayat atau kutipan <textarea rows="4" bind:value={form.opening_quote}></textarea></label>
@@ -268,13 +286,11 @@
             <legend>Mempelai wanita</legend>
             <label>Nama lengkap <input bind:value={form.bride_name} /></label>
             <label>Orang tua <textarea rows="2" bind:value={form.bride_parents}></textarea></label>
-            <label>Instagram (tanpa @) <input bind:value={form.bride_ig} autocapitalize="none" /></label>
           </fieldset>
           <fieldset>
             <legend>Mempelai pria</legend>
             <label>Nama lengkap <input bind:value={form.groom_name} /></label>
             <label>Orang tua <textarea rows="2" bind:value={form.groom_parents}></textarea></label>
-            <label>Instagram (tanpa @) <input bind:value={form.groom_ig} autocapitalize="none" /></label>
           </fieldset>
         </div>
       </section>
@@ -287,6 +303,26 @@
             {@render photoInput(p.label, photoUrl(form[p.field], p.fallback), p.field, (path) => (form[p.field] = path))}
           {/each}
         </div>
+      </section>
+
+      <section id="lagu">
+        <h2>Lagu</h2>
+        {#if form.song === undefined}
+          <p class="notice is-error">Kolom lagu belum ada di database. Jalankan SQL ini di Supabase, lalu muat ulang halaman:</p>
+          <code>alter table public.invitations add column if not exists song text not null default '';</code>
+        {:else}
+          <p class="lead">Diputar berulang setelah tamu menekan Buka Undangan. Idealnya di bawah 3 MB. Tekan Simpan setelah mengunggah.</p>
+          <label>
+            Berkas lagu (MP3 atau M4A)
+            <input type="file" accept=".mp3,.m4a" disabled={busy} onchange={uploadSong} />
+          </label>
+          {#if form.song}
+            <audio controls preload="metadata" src={photoUrl(form.song)}></audio>
+            <button type="button" class="btn btn-outline-ink" onclick={() => (form.song = '')}>Lepas lagu</button>
+          {:else}
+            <p class="lead">Belum ada lagu. Undangan memakai nada gamelan bawaan.</p>
+          {/if}
+        {/if}
       </section>
 
       <section id="acara">
@@ -563,7 +599,12 @@
     object-fit: contain;
   }
 
-  .photo input {
+  audio {
+    width: 100%;
+  }
+
+  .photo input,
+  #lagu input {
     padding: 0.35rem;
     font-size: 0.85rem;
   }

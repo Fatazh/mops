@@ -27,7 +27,7 @@ const inv = viewModel.record;
       type="button"
       id="audio-toggle-btn"
       class="topbar-btn"
-      aria-label="Aktifkan atau bisukan musik latar pentatonis"
+      aria-label="Aktifkan atau bisukan musik latar"
       aria-pressed="false"
     >
       <svg class="icon-sound-off" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
@@ -64,7 +64,7 @@ const inv = viewModel.record;
       <div class="section-intro section-intro--center wipe-reveal">
         <p class="eyebrow eyebrow--center">Menuju Hari Bahagia</p>
         <h2 id="acara-heading" class="display-title">Hitung Mundur &amp; Rangkaian Acara</h2>
-        <p class="section-sub">{inv.date_label_long} · {inv.city_pair}</p>
+        <p class="section-sub">{inv.date_label_long}</p>
       </div>
 
       <div class="wipe-reveal">
@@ -203,9 +203,11 @@ const inv = viewModel.record;
     <img src="/images/gunungan.svg" alt="" width="1552" height="2576" class="footer-gunungan" loading="lazy" />
     <p class="footer-thanks">Terima kasih</p>
     <p class="footer-couple">{inv.couple_short}</p>
-    <p class="footer-meta">{inv.date_label_long} · {inv.city_pair}</p>
+    <p class="footer-meta">{inv.date_label_long}</p>
   </div>
 </footer>
+
+{viewModel.songUrl && <audio id="song" src={viewModel.songUrl} loop preload="metadata"></audio>}
 
 <!-- 8. Floating Pill Nav -->
 <nav class="pill-nav" aria-label="Navigasi utama">
@@ -244,6 +246,7 @@ const inv = viewModel.record;
 
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const chime = new PentatonicChime();
+  const song = document.getElementById('song') as HTMLAudioElement | null;
   const BEATS = 5;
 
   let progress = 0;
@@ -274,6 +277,12 @@ const inv = viewModel.record;
     if (audioLabel) {
       audioLabel.textContent = playing ? 'Hening' : 'Suara';
     }
+  }
+
+  function startMusic() {
+    // Tanpa lagu dari admin, nada gamelan bawaan yang diputar
+    if (song) song.play().catch(() => applyAudioUi(false));
+    else applyAudioUi(chime.start());
   }
 
   function setNavActive(id: string) {
@@ -486,8 +495,7 @@ const inv = viewModel.record;
   }
 
   openBtn?.addEventListener('click', () => {
-    const ok = chime.start();
-    applyAudioUi(ok);
+    startMusic();
     jumpToStageProgress(0.32);
   });
 
@@ -496,9 +504,24 @@ const inv = viewModel.record;
   });
 
   audioBtn?.addEventListener('click', () => {
-    const playing = chime.toggle();
-    applyAudioUi(playing);
+    if (song && !song.paused) song.pause();
+    else if (song) startMusic();
+    else applyAudioUi(chime.toggle());
   });
+
+  if (song) {
+    song.addEventListener('play', () => applyAudioUi(true));
+    song.addEventListener('pause', () => applyAudioUi(false));
+
+    // Ponsel tetap memutar lagu saat tamu pindah aplikasi atau mengunci layar
+    let resume = false;
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        resume = !song.paused;
+        song.pause();
+      } else if (resume) startMusic();
+    });
+  }
 
   // Floating Pill Nav: lompat mulus ke Beat 0 / Beat 3 di dalam stage
   navLinks.forEach((link) => {

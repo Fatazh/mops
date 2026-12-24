@@ -7,7 +7,6 @@ export const DEFAULT_INVITATION: InvitationRecord = {
   wedding_date: '2027-08-14T08:00:00+07:00',
   date_label_long: 'Sabtu, 14 Agustus 2027',
   date_label_short: '14.08.27',
-  city_pair: 'Lampung & Tegal',
   opening_quote:
     'Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan untukmu pasangan hidup dari jenismu sendiri, supaya kamu merasa tenteram di sampingnya, dan dijadikan-Nya di antaramu rasa kasih dan sayang.',
   opening_cite: 'QS. Ar-Rum: 21',
@@ -16,10 +15,8 @@ export const DEFAULT_INVITATION: InvitationRecord = {
   detail_photo: '',
   bride_name: 'Putri Maharani, S.Ds.',
   bride_parents: 'Putri kedua dari Bapak H. Hendra Gunawan & Ibu Hj. Ratna Dewi',
-  bride_ig: 'putrimaharani',
   groom_name: 'Majid Pratama, S.Kom.',
   groom_parents: 'Putra pertama dari Bapak Drs. Bambang Wijaya & Ibu Sri Wahyuni',
-  groom_ig: 'majidpratama',
   events: [
     {
       id: 'akad-nikah',

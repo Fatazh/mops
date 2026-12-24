@@ -25,18 +25,17 @@ export interface InvitationRecord {
   wedding_date: string;
   date_label_long: string;
   date_label_short: string;
-  city_pair: string;
   opening_quote: string;
   opening_cite: string;
   hero_photo: string;
   couple_photo: string;
   detail_photo: string;
+  /** Tidak ada selama kolom song belum dibuat di Supabase */
+  song?: string;
   bride_name: string;
   bride_parents: string;
-  bride_ig: string;
   groom_name: string;
   groom_parents: string;
-  groom_ig: string;
   events: WeddingEvent[];
   story: StoryMilestone[];
   is_published: boolean;
@@ -48,6 +47,7 @@ export interface InvitationViewModel {
   heroOgUrl: string;
   couplePhotoUrl: string;
   detailPhotoUrl: string;
+  songUrl: string;
   isDemoFallback: boolean;
 }
 
