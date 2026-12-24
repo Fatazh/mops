@@ -1,0 +1,997 @@
+---
+import ImmersiveStage from './ImmersiveStage.astro';
+import Countdown from './Countdown.svelte';
+import WishesForm from './WishesForm.svelte';
+import { buildEventIcsDataUri } from '../lib/ics';
+import type { InvitationViewModel, WishRecord } from '../lib/types';
+
+interface Props {
+  viewModel: InvitationViewModel;
+  wishes: WishRecord[];
+  guestName: string;
+}
+
+const { viewModel, wishes, guestName } = Astro.props;
+const inv = viewModel.record;
+---
+
+<!-- Minimal Fixed Top Bar (bingkai tenang di atas perjalanan 3D) -->
+<header class="topbar" id="topbar">
+  <a href="#beranda" class="topbar-brand" aria-label={`Beranda ${inv.couple_short}`}>
+    <span class="topbar-couple">{inv.couple_short}</span>
+    <span class="topbar-date">{inv.date_label_short}</span>
+  </a>
+
+  <div class="topbar-actions">
+    <button
+      type="button"
+      id="audio-toggle-btn"
+      class="topbar-btn"
+      aria-label="Aktifkan atau bisukan musik latar pentatonis"
+      aria-pressed="false"
+    >
+      <svg class="icon-sound-off" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <path d="M11 5L6 9H2v6h4l5 4V5z" stroke-linejoin="round" />
+        <line x1="23" y1="9" x2="17" y2="15" stroke-linecap="round" />
+        <line x1="17" y1="9" x2="23" y2="15" stroke-linecap="round" />
+      </svg>
+      <svg class="icon-sound-on" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <path d="M11 5L6 9H2v6h4l5 4V5z" stroke-linejoin="round" />
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07" stroke-linecap="round" />
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14" stroke-linecap="round" />
+      </svg>
+      <span class="topbar-btn-label" id="audio-toggle-label">Suara</span>
+    </button>
+
+    <button type="button" id="close-gate-btn" class="topbar-btn">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <path d="M4 19h16" stroke-linecap="round" />
+        <path d="M6 19V7l6-3 6 3v12" stroke-linejoin="round" />
+        <path d="M12 4v15" />
+      </svg>
+      <span>Tutup Gerbang</span>
+    </button>
+  </div>
+</header>
+
+<main>
+  <!-- 1–4. Immersive Scroll-Driven 3D Stage (Gerbang -> Hero Pendopo -> Mukadimah -> Mempelai -> Tanggal) -->
+  <ImmersiveStage viewModel={viewModel} guestName={guestName} />
+
+  <!-- 5. Hitung Mundur & Rangkaian Acara -->
+  <section id="acara" class="events section-pad" aria-labelledby="acara-heading">
+    <div class="container">
+      <div class="section-intro section-intro--center wipe-reveal">
+        <p class="eyebrow eyebrow--center">Menuju Hari Bahagia</p>
+        <h2 id="acara-heading" class="display-title">Hitung Mundur &amp; Rangkaian Acara</h2>
+        <p class="section-sub">{inv.date_label_long} · {inv.city_pair}</p>
+      </div>
+
+      <div class="wipe-reveal">
+        <Countdown client:visible targetIso={inv.wedding_date} dateLabel={inv.date_label_long} />
+      </div>
+
+      <div class="events-ledger">
+        {inv.events.map((ev, index) => {
+          const icsHref = buildEventIcsDataUri(ev, inv.couple_short);
+          const safeFilename = `${ev.id || 'acara'}-${inv.slug}.ics`;
+          return (
+            <article class="event-column wipe-reveal">
+              <div class="event-index" aria-hidden="true">0{index + 1}</div>
+              {ev.photo && (
+                <img src={ev.photo} alt={`Foto ${ev.title}`} class="event-photo" loading="lazy" decoding="async" />
+              )}
+              <div class="event-head">
+                <span class="event-tag">{ev.tag}</span>
+                <h3 class="event-title">{ev.title}</h3>
+              </div>
+
+              <dl class="event-details">
+                <div class="event-row">
+                  <dt>Tanggal</dt>
+                  <dd>{ev.date}</dd>
+                </div>
+                <div class="event-row">
+                  <dt>Waktu</dt>
+                  <dd>{ev.time}</dd>
+                </div>
+                <div class="event-row">
+                  <dt>Tempat</dt>
+                  <dd>
+                    <strong>{ev.venue}</strong>
+                    {ev.address && <span class="event-addr">{ev.address}</span>}
+                  </dd>
+                </div>
+              </dl>
+
+              <div class="event-actions">
+                <a
+                  href={ev.mapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn-marun"
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                    <circle cx="12" cy="10" r="3" />
+                  </svg>
+                  <span>Google Maps</span>
+                </a>
+                <a
+                  href={icsHref}
+                  download={safeFilename}
+                  class="btn btn-outline-ink"
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="18" rx="2" />
+                    <line x1="16" y1="2" x2="16" y2="6" />
+                    <line x1="8" y1="2" x2="8" y2="6" />
+                    <line x1="3" y1="10" x2="21" y2="10" />
+                  </svg>
+                  <span>Simpan .ics</span>
+                </a>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Jejak Cerita -->
+  <section id="cerita" class="story bg-linen section-pad" aria-labelledby="cerita-heading">
+    <div class="container">
+      <div class="story-grid">
+        <div class="story-media-col wipe-reveal">
+          <div class="story-sticky">
+            <p class="eyebrow">Jejak Cerita</p>
+            <h2 id="cerita-heading" class="display-title">Langkah yang Dipertemukan</h2>
+            <p class="story-lead">
+              Setiap pertemuan kecil menjadi benang tipis yang perlahan dirajut menjadi rumah bersama.
+            </p>
+            <figure class="detail-figure">
+              <img
+                src={viewModel.detailPhotoUrl}
+                alt={inv.detail_photo ? `Foto ${inv.couple_short}` : 'Rangkaian melati di atas nampan kayu'}
+                class="detail-img"
+                loading="lazy"
+                decoding="async"
+              />
+            </figure>
+          </div>
+        </div>
+
+        <ol class="timeline">
+          {inv.story.map((item) => (
+            <li class="timeline-item wipe-reveal">
+              <span class="timeline-year">{item.year}</span>
+              <h3 class="timeline-title">{item.title}</h3>
+              <p class="timeline-text">{item.text}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Kirim Ucapan -->
+  <section id="ucapan" class="wishes section-pad" aria-labelledby="ucapan-heading">
+    <div class="container">
+      <div class="section-intro wipe-reveal">
+        <p class="eyebrow">Doa &amp; Harapan</p>
+        <h2 id="ucapan-heading" class="display-title">Kirim Ucapan</h2>
+        <p class="section-sub section-sub--left">
+          Kehadiran dan doa restu Bapak, Ibu, serta Saudara/i adalah anugerah terindah bagi kami.
+        </p>
+      </div>
+
+      <div class="wipe-reveal">
+        <WishesForm
+          client:visible
+          invitationId={inv.id}
+          initialWishes={wishes}
+          initialGuestName={guestName}
+          isDemoFallback={viewModel.isDemoFallback}
+        />
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <img src="/images/gunungan.svg" alt="" width="1552" height="2576" class="footer-gunungan" loading="lazy" />
+    <p class="footer-thanks">Terima kasih</p>
+    <p class="footer-couple">{inv.couple_short}</p>
+    <p class="footer-meta">{inv.date_label_long} · {inv.city_pair}</p>
+  </div>
+</footer>
+
+<!-- 8. Floating Pill Nav -->
+<nav class="pill-nav" aria-label="Navigasi utama">
+  <a href="#beranda" class="pill-link is-active" data-nav-link="beranda" data-jump-beat="0">Beranda</a>
+  <a href="#mempelai" class="pill-link" data-nav-link="mempelai" data-jump-beat="0.74">Mempelai</a>
+  <a href="#acara" class="pill-link" data-nav-link="acara">Acara</a>
+  <a href="#ucapan" class="pill-link" data-nav-link="ucapan">Ucapan</a>
+</nav>
+
+<script>
+  import { PentatonicChime } from '../lib/chime';
+
+  const wrapper = document.getElementById('im-stage-wrapper');
+  const heroImg = document.getElementById('im-hero-img');
+  const sunBeam = document.getElementById('im-sun-beam');
+  const interiorScrim = document.getElementById('im-interior-scrim');
+
+  const doorsLayer = document.getElementById('im-doors-layer');
+  const doorLeft = document.getElementById('im-door-left');
+  const doorRight = document.getElementById('im-door-right');
+  const seamGlow = document.getElementById('im-seam-glow');
+  const gateFront = document.getElementById('im-gate-front');
+
+  const beatHero = document.getElementById('im-beat-hero');
+  const beatQuote = document.getElementById('im-beat-quote');
+  const beatCouple = document.getElementById('im-beat-couple');
+  const beatDate = document.getElementById('im-beat-date');
+  const portraitStage = document.getElementById('im-portrait-stage');
+  const progressFill = document.getElementById('im-progress-fill');
+
+  const openBtn = document.getElementById('open-gate-btn');
+  const closeBtn = document.getElementById('close-gate-btn');
+  const audioBtn = document.getElementById('audio-toggle-btn');
+  const audioLabel = document.getElementById('audio-toggle-label');
+  const navLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-nav-link]'));
+
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const chime = new PentatonicChime();
+  const BEATS = 5;
+
+  let progress = 0;
+  let last = 0;
+  let visible = false;
+  let running = false;
+  let fresh = true;
+  let pointerX = 0;
+  let pointerY = 0;
+
+  const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+  const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+  const smoothstep = (e0: number, e1: number, x: number) => {
+    const t = clamp01((x - e0) / Math.max(0.0001, e1 - e0));
+    return t * t * (3 - 2 * t);
+  };
+
+  function beatWindow(p: number, enterStart: number, enterEnd: number, exitStart: number, exitEnd: number): number {
+    const enter = smoothstep(enterStart, enterEnd, p);
+    const exit = 1 - smoothstep(exitStart, exitEnd, p);
+    return enter * exit;
+  }
+
+  function applyAudioUi(playing: boolean) {
+    if (!audioBtn) return;
+    audioBtn.setAttribute('aria-pressed', playing ? 'true' : 'false');
+    audioBtn.classList.toggle('is-playing', playing);
+    if (audioLabel) {
+      audioLabel.textContent = playing ? 'Hening' : 'Suara';
+    }
+  }
+
+  function setNavActive(id: string) {
+    navLinks.forEach((link) => {
+      link.classList.toggle('is-active', link.dataset.navLink === id);
+    });
+  }
+
+  function applyHashGuestFallback() {
+    const rawHash = window.location.hash || '';
+    const match = rawHash.match(/(?:^#|&)to=([^&]+)/i);
+    if (!match || !match[1]) return;
+
+    let decoded = match[1];
+    try {
+      decoded = decodeURIComponent(match[1].replace(/\+/g, ' '));
+    } catch {
+      decoded = match[1].replace(/\+/g, ' ');
+    }
+    const clean = decoded
+      .replace(/[\u0000-\u001f\u007f<>]/g, ' ')
+      .replace(/[_]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 80);
+    if (!clean) return;
+
+    const finalName =
+      clean === clean.toLowerCase()
+        ? clean
+            .replace(/-+/g, ' ')
+            .split(' ')
+            .filter(Boolean)
+            .map((w) => (w === '&' || w === 'dan' ? w : w.charAt(0).toUpperCase() + w.slice(1)))
+            .join(' ')
+        : clean;
+
+    document.querySelectorAll('[data-guest-target]').forEach((el) => {
+      el.textContent = finalName;
+    });
+
+    const wishNameInput = document.getElementById('wish-name') as HTMLInputElement | null;
+    if (wishNameInput && !wishNameInput.value) {
+      wishNameInput.value = finalName;
+      wishNameInput.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+  }
+
+  function applyBeatWipe(el: HTMLElement | null, visibility: number, yShiftPx = 18) {
+    if (!el) return;
+    const clamped = reduced.matches ? Math.round(clamp01(visibility)) : clamp01(visibility);
+    el.style.opacity = clamped.toFixed(3);
+    el.classList.toggle('is-active', clamped > 0.35);
+    if (reduced.matches) {
+      el.style.transform = 'none';
+      el.style.clipPath = 'none';
+      return;
+    }
+    const insetBottom = (1 - clamped) * 26;
+    el.style.clipPath = `inset(0% 0% ${insetBottom.toFixed(1)}% 0%)`;
+    el.style.transform = `translate3d(0, ${((1 - clamped) * yShiftPx).toFixed(1)}px, 0)`;
+  }
+
+  function renderStage(p: number) {
+    // Signature Move: gunungan membelah terbuka 0.04 -> 0.34 (membalik saat scroll ke atas)
+    const doorT = smoothstep(0.04, 0.34, p);
+    const frontT = smoothstep(0.03, 0.2, p);
+
+    if (doorLeft && doorRight) {
+      if (reduced.matches) {
+        doorLeft.style.transform = doorT > 0.5 ? 'translateX(-102%)' : 'translateX(0%)';
+        doorRight.style.transform = doorT > 0.5 ? 'translateX(102%)' : 'translateX(0%)';
+      } else {
+        const angle = doorT * 84;
+        const slide = doorT * 24;
+        doorLeft.style.transform = `translate3d(${(-slide).toFixed(2)}%, 0, 0) rotateY(${(-angle).toFixed(2)}deg)`;
+        doorRight.style.transform = `translate3d(${slide.toFixed(2)}%, 0, 0) rotateY(${angle.toFixed(2)}deg)`;
+      }
+    }
+
+    if (seamGlow) {
+      const flare = Math.sin(clamp01(doorT * 1.15) * Math.PI);
+      seamGlow.style.opacity = (0.35 + flare * 0.65).toFixed(3);
+      seamGlow.style.transform = `translateX(-50%) scaleX(${(1 + doorT * 3.5).toFixed(2)})`;
+    }
+
+    if (gateFront) {
+      const gateOpacity = 1 - frontT;
+      gateFront.style.opacity = gateOpacity.toFixed(3);
+      gateFront.style.transform = reduced.matches
+        ? 'none'
+        : `translate3d(0, ${(-frontT * 28).toFixed(1)}px, 0) scale(${(1 + frontT * 0.08).toFixed(3)})`;
+      gateFront.style.pointerEvents = gateOpacity > 0.4 ? 'auto' : 'none';
+    }
+
+    if (doorsLayer) {
+      doorsLayer.classList.toggle('is-cleared', doorT > 0.7);
+      doorsLayer.setAttribute('aria-hidden', doorT > 0.7 ? 'true' : 'false');
+    }
+
+    // Kamera maju ke dalam pendopo & pencahayaan berubah halus mengikuti perjalanan
+    if (heroImg) {
+      const pushIn = lerp(1.24, 1.04, smoothstep(0.0, 0.42, p));
+      const drift = lerp(0, 0.08, smoothstep(0.42, 1.0, p));
+      const panX = reduced.matches ? 0 : pointerX * -12;
+      const panY = reduced.matches ? 0 : pointerY * -8;
+      heroImg.style.transform = reduced.matches
+        ? 'scale(1.02)'
+        : `translate3d(${panX.toFixed(1)}px, ${panY.toFixed(1)}px, 0) scale(${(pushIn + drift).toFixed(3)})`;
+
+      const bloom = lerp(0.7, 0.92, smoothstep(0.14, 0.36, p));
+      const shade = lerp(bloom, 0.36, smoothstep(0.42, 0.7, p));
+      heroImg.style.filter = `brightness(${shade.toFixed(3)}) saturate(${lerp(0.9, 1.04, smoothstep(0.15, 0.42, p)).toFixed(3)})`;
+    }
+
+    if (sunBeam) {
+      const beamOp = 0.25 + smoothstep(0.12, 0.38, p) * 0.7 - smoothstep(0.55, 0.8, p) * 0.5;
+      sunBeam.style.opacity = clamp01(beamOp).toFixed(3);
+    }
+
+    if (interiorScrim) {
+      const scrimOp = lerp(0.58, 0.88, smoothstep(0.42, 0.72, p));
+      interiorScrim.style.opacity = scrimOp.toFixed(3);
+    }
+
+    // 4 ketukan konten di dalam ruang pendopo (masing-masing punya hold bersih)
+    const heroVis = beatWindow(p, 0.18, 0.3, 0.4, 0.48);
+    const quoteVis = beatWindow(p, 0.44, 0.52, 0.62, 0.68);
+    const coupleVis = beatWindow(p, 0.64, 0.71, 0.82, 0.88);
+    const dateVis = smoothstep(0.84, 0.92, p);
+
+    applyBeatWipe(beatHero, heroVis, 20);
+    applyBeatWipe(beatQuote, quoteVis, 22);
+    applyBeatWipe(beatCouple, coupleVis, 20);
+    applyBeatWipe(beatDate, dateVis, 16);
+
+    // Paralaks kursor ringan khusus potret mempelai di Beat 3
+    if (portraitStage && !reduced.matches) {
+      const rotY = pointerX * 5.5;
+      const rotX = pointerY * -4;
+      portraitStage.style.transform = `perspective(900px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
+    }
+
+    if (progressFill) {
+      progressFill.style.transform = `scaleY(${p.toFixed(3)})`;
+    }
+
+    // Lepas kendali nav begitu #acara masuk pita lowerObserver (52% tinggi layar)
+    if (visible && wrapper && wrapper.getBoundingClientRect().bottom > window.innerHeight * 0.52) {
+      setNavActive(p >= 0.62 && p < 0.9 ? 'mempelai' : 'beranda');
+    }
+  }
+
+  function frame(now: number) {
+    if (!visible || !wrapper) {
+      running = false;
+      return;
+    }
+    const r = wrapper.getBoundingClientRect();
+    const scrollable = Math.max(1, r.height - window.innerHeight);
+    const target = clamp01(-r.top / scrollable);
+    const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
+    last = now;
+
+    if (reduced.matches) {
+      progress = Math.round(target * (BEATS - 1)) / (BEATS - 1);
+    } else if (fresh) {
+      progress = target;
+    } else {
+      progress += (target - progress) * (1 - Math.exp(-6 * dt));
+    }
+    fresh = false;
+
+    renderStage(progress);
+    window.requestAnimationFrame(frame);
+  }
+
+  function jumpToStageProgress(ratio: number) {
+    if (!wrapper) return;
+    const top = wrapper.offsetTop + Math.max(0, wrapper.offsetHeight - window.innerHeight) * ratio;
+    window.scrollTo({ top, behavior: reduced.matches ? 'auto' : 'smooth' });
+  }
+
+  if (wrapper && 'IntersectionObserver' in window) {
+    const watcher = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible && !running) {
+        running = true;
+        fresh = true;
+        last = performance.now();
+        window.requestAnimationFrame(frame);
+      }
+    });
+    watcher.observe(wrapper);
+  } else {
+    renderStage(0);
+  }
+
+  // Pointer parallax halus di desktop
+  if (!reduced.matches) {
+    window.addEventListener(
+      'pointermove',
+      (event) => {
+        if (event.pointerType === 'touch') return;
+        pointerX = (event.clientX / Math.max(1, window.innerWidth) - 0.5) * 2;
+        pointerY = (event.clientY / Math.max(1, window.innerHeight) - 0.5) * 2;
+      },
+      { passive: true },
+    );
+  }
+
+  openBtn?.addEventListener('click', () => {
+    const ok = chime.start();
+    applyAudioUi(ok);
+    jumpToStageProgress(0.32);
+  });
+
+  closeBtn?.addEventListener('click', () => {
+    jumpToStageProgress(0);
+  });
+
+  audioBtn?.addEventListener('click', () => {
+    const playing = chime.toggle();
+    applyAudioUi(playing);
+  });
+
+  // Floating Pill Nav: lompat mulus ke Beat 0 / Beat 3 di dalam stage
+  navLinks.forEach((link) => {
+    const jumpBeat = link.dataset.jumpBeat;
+    if (jumpBeat !== undefined) {
+      link.addEventListener('click', (event) => {
+        event.preventDefault();
+        jumpToStageProgress(Number(jumpBeat));
+      });
+    }
+  });
+
+  // Wipe reveal untuk seksi bawah
+  const wipeEls = document.querySelectorAll('.wipe-reveal');
+  if (reduced.matches || !('IntersectionObserver' in window)) {
+    wipeEls.forEach((el) => el.classList.add('is-visible'));
+  } else {
+    const wipeObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            wipeObserver.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.1, rootMargin: '0px 0px -24px 0px' },
+    );
+    wipeEls.forEach((el) => wipeObserver.observe(el));
+  }
+
+  // Active pill nav untuk seksi bawah
+  if ('IntersectionObserver' in window) {
+    const lowerObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setNavActive(entry.target.id);
+          }
+        });
+      },
+      { rootMargin: '-38% 0px -48% 0px', threshold: 0 },
+    );
+    ['acara', 'ucapan'].forEach((id) => {
+      const section = document.getElementById(id);
+      if (section) lowerObserver.observe(section);
+    });
+  }
+
+  applyHashGuestFallback();
+  window.addEventListener('hashchange', applyHashGuestFallback);
+</script>
+
+<style>
+  /* Top Bar — bingkai hening di atas panggung 3D */
+  .topbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.55rem clamp(0.85rem, 3.2vw, 2.25rem);
+    background: linear-gradient(180deg, rgba(28, 10, 13, 0.84) 0%, rgba(28, 10, 13, 0.42) 100%);
+    color: var(--cream);
+  }
+
+  .topbar-brand {
+    display: flex;
+    align-items: baseline;
+    gap: 0.65rem;
+    text-decoration: none;
+    min-width: 0;
+  }
+
+  .topbar-couple {
+    font-family: var(--font-display);
+    font-size: 1.24rem;
+    font-weight: 600;
+    color: var(--linen);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .topbar-date {
+    font-size: 0.7rem;
+    letter-spacing: 0.16em;
+    color: var(--brass-bright);
+    white-space: nowrap;
+  }
+
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-shrink: 0;
+  }
+
+  .topbar-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 44px;
+    padding: 0.4rem 0.85rem;
+    border-radius: 999px;
+    border: 1px solid rgba(223, 193, 132, 0.34);
+    background: rgba(28, 10, 13, 0.45);
+    color: var(--cream);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 180ms ease, border-color 180ms ease;
+  }
+
+  .topbar-btn:hover {
+    background: rgba(194, 155, 87, 0.18);
+    border-color: var(--brass-bright);
+  }
+
+  .topbar-btn .icon-sound-on {
+    display: none;
+  }
+
+  .topbar-btn.is-playing .icon-sound-off {
+    display: none;
+  }
+
+  .topbar-btn.is-playing .icon-sound-on {
+    display: block;
+    color: var(--brass-bright);
+  }
+
+  /* Section Intros */
+  .section-intro {
+    margin-bottom: clamp(2.5rem, 5.5vw, 4rem);
+  }
+
+  .section-intro--center {
+    text-align: center;
+    max-width: 740px;
+    margin-inline: auto;
+  }
+
+  .section-sub {
+    margin: 0.85rem auto 0;
+    font-size: 1rem;
+    color: var(--ink-muted);
+    max-width: 56ch;
+  }
+
+  .section-sub--left {
+    margin-inline: 0;
+  }
+
+  /* Hitung Mundur & Rangkaian Acara — Editorial Ledger tanpa kotak berat */
+  .events {
+    position: relative;
+    background: var(--cream);
+    border-top: 1px solid var(--rule-ink);
+  }
+
+  .events-ledger {
+    margin-top: clamp(3rem, 6vw, 4.5rem);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-top: 1px solid var(--rule-ink);
+    border-bottom: 1px solid var(--rule-ink);
+  }
+
+  .event-column {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: clamp(2rem, 4.5vw, 3.25rem) clamp(1.25rem, 3.5vw, 2.75rem);
+  }
+
+  .event-column:first-child {
+    border-right: 1px solid var(--rule-ink);
+  }
+
+  .event-index {
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    color: var(--brass);
+    margin-bottom: 0.85rem;
+  }
+
+  .event-photo {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    margin-bottom: 1.5rem;
+  }
+
+  .event-head {
+    margin-bottom: 1.75rem;
+  }
+
+  .event-tag {
+    display: inline-block;
+    margin-bottom: 0.35rem;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--terracotta);
+  }
+
+  .event-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(2.1rem, 4vw, 2.9rem);
+    font-weight: 500;
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+    color: var(--marun);
+  }
+
+  .event-details {
+    margin: 0 0 2.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .event-row {
+    display: grid;
+    grid-template-columns: 78px minmax(0, 1fr);
+    gap: 0.75rem;
+    padding-bottom: 0.95rem;
+    border-bottom: 1px solid rgba(42, 18, 21, 0.09);
+  }
+
+  .event-row:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .event-row dt {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    padding-top: 0.15rem;
+  }
+
+  .event-row dd {
+    margin: 0;
+    font-size: 0.96rem;
+    color: var(--ink);
+  }
+
+  .event-addr {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: 0.88rem;
+    color: var(--ink-muted);
+  }
+
+  .event-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+
+  .event-actions .btn {
+    flex: 1 1 150px;
+  }
+
+  /* Jejak Cerita */
+  .story {
+    border-top: 1px solid var(--rule-ink);
+  }
+
+  .story-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+    gap: clamp(2.25rem, 5.5vw, 4.75rem);
+    align-items: start;
+  }
+
+  .story-sticky {
+    position: sticky;
+    top: 5.5rem;
+  }
+
+  .story-lead {
+    margin: 1rem 0 1.85rem;
+    font-size: 1rem;
+    color: var(--ink-muted);
+    max-width: 44ch;
+  }
+
+  .detail-figure {
+    margin: 0;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border: 1px solid var(--rule-ink);
+    background: var(--parchment);
+  }
+
+  .detail-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .timeline {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0 1.85rem;
+    border-left: 1px solid rgba(194, 155, 87, 0.65);
+    display: flex;
+    flex-direction: column;
+    gap: 2.75rem;
+  }
+
+  .timeline-item {
+    position: relative;
+  }
+
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: calc(-1.85rem - 5px);
+    top: 0.45rem;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--linen);
+    border: 2px solid var(--brass);
+  }
+
+  .timeline-year {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.24em;
+    color: var(--terracotta);
+    margin-bottom: 0.35rem;
+  }
+
+  .timeline-title {
+    margin: 0 0 0.5rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 3.2vw, 2.3rem);
+    font-weight: 500;
+    line-height: 1.05;
+    color: var(--marun);
+  }
+
+  .timeline-text {
+    margin: 0;
+    font-size: 0.96rem;
+    color: var(--ink-muted);
+    line-height: 1.72;
+    max-width: 54ch;
+  }
+
+  /* Wishes */
+  .wishes {
+    background: var(--cream);
+    border-top: 1px solid var(--rule-ink);
+  }
+
+  /* Footer */
+  .footer {
+    background: #14070a;
+    color: var(--cream);
+    padding: 4rem 0 7.75rem;
+    border-top: 1px solid rgba(194, 155, 87, 0.18);
+    text-align: center;
+  }
+
+  .footer-gunungan {
+    width: 64px;
+    height: auto;
+    margin: 0 auto 1rem;
+  }
+
+  .footer-thanks {
+    margin: 0;
+    font-size: 0.72rem;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+    color: var(--brass-bright);
+  }
+
+  .footer-couple {
+    margin: 0.45rem 0 0.35rem;
+    font-family: var(--font-display);
+    font-size: clamp(2.1rem, 4.4vw, 2.85rem);
+    color: var(--linen);
+  }
+
+  .footer-meta {
+    margin: 0;
+    font-size: 0.84rem;
+    color: rgba(244, 237, 224, 0.62);
+  }
+
+  /* Floating Pill Nav */
+  .pill-nav {
+    position: fixed;
+    left: 50%;
+    bottom: max(0.85rem, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    z-index: 45;
+    display: flex;
+    align-items: center;
+    gap: 0.15rem;
+    padding: 0.28rem;
+    max-width: calc(100vw - 1.25rem);
+    overflow-x: auto;
+    scrollbar-width: none;
+    background: rgba(28, 10, 13, 0.94);
+    border: 1px solid rgba(194, 155, 87, 0.4);
+    border-radius: 999px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+  }
+
+  .pill-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .pill-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 0.9rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: rgba(244, 237, 224, 0.8);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+
+  .pill-link:hover {
+    color: var(--brass-bright);
+  }
+
+  .pill-link.is-active {
+    background: var(--brass);
+    color: var(--marun-deep);
+  }
+
+  /* Responsive */
+  @media (max-width: 860px) {
+    .events-ledger,
+    .story-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .event-column:first-child {
+      border-right: none;
+      border-bottom: 1px solid var(--rule-ink);
+    }
+
+    .story-sticky {
+      position: static;
+    }
+
+    .topbar-date {
+      display: none;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .topbar-btn-label {
+      display: none;
+    }
+
+    .topbar-btn {
+      padding-inline: 0.65rem;
+    }
+
+    .pill-link {
+      padding-inline: 0.66rem;
+      font-size: 0.68rem;
+    }
+  }
+</style>

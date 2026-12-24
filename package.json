@@ -1,47 +1,28 @@
 {
-  "name": "site-creator-vinext-starter",
-  "version": "0.1.0",
+  "name": "mop-lampung-tegal-wedding",
+  "type": "module",
+  "version": "1.0.0",
   "private": true,
-  "engines": {
-    "node": ">=22.13.0"
-  },
   "scripts": {
-    "dev": "vinext dev",
-    "build": "vinext build",
-    "start": "vinext start",
-    "test": "npm run build && node --test tests/rendered-html.test.mjs",
-    "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
-    "db:generate": "drizzle-kit generate"
+    "dev": "astro dev",
+    "start": "node ./dist/server/entry.mjs",
+    "build": "astro check && astro build",
+    "build:vercel": "DEPLOY_TARGET=vercel astro check && DEPLOY_TARGET=vercel astro build",
+    "build:cf": "DEPLOY_TARGET=cloudflare astro check && DEPLOY_TARGET=cloudflare astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "test": "node --test src/lib/admin.test.mjs src/lib/guests.test.mjs"
   },
   "dependencies": {
-    "drizzle-orm": "0.45.2",
-    "motion": "^13.1.0",
-    "react": "19.2.6",
-    "react-dom": "19.2.6"
-  },
-  "devDependencies": {
-    "@cloudflare/vite-plugin": "1.37.1",
-    "@eslint/js": "9.39.4",
-    "@next/eslint-plugin-next": "16.2.6",
-    "@tailwindcss/postcss": "4.2.1",
-    "@types/node": "22.19.19",
-    "@types/react": "19.2.14",
-    "@types/react-dom": "19.2.3",
-    "@vitejs/plugin-react": "6.0.2",
-    "@vitejs/plugin-rsc": "0.5.26",
-    "drizzle-kit": "0.31.10",
-    "eslint": "9.39.4",
-    "eslint-plugin-jsx-a11y": "6.10.2",
-    "eslint-plugin-react": "7.37.5",
-    "eslint-plugin-react-hooks": "7.1.1",
-    "globals": "16.4.0",
-    "react-server-dom-webpack": "19.2.6",
-    "tailwindcss": "4.2.1",
-    "typescript": "5.9.3",
-    "typescript-eslint": "8.59.3",
-    "vinext": "1.0.0-beta.2",
-    "vite": "8.0.13",
-    "wrangler": "4.92.0"
-  },
-  "type": "module"
+    "@astrojs/check": "^0.9.4",
+    "@astrojs/cloudflare": "^12.6.13",
+    "@astrojs/node": "^9.5.4",
+    "@astrojs/svelte": "^7.2.0",
+    "@astrojs/vercel": "^8.2.11",
+    "@supabase/supabase-js": "^2.121.0",
+    "astro": "^5.17.1",
+    "read-excel-file": "9.3.27",
+    "svelte": "^5.43.8",
+    "typescript": "^5.9.3"
+  }
 }

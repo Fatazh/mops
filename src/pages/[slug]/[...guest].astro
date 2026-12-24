@@ -1,0 +1,105 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import InvitationView from '../../components/InvitationView.astro';
+import {
+  extractRuntimeEnv,
+  getInvitationBySlug,
+  getSiteUrl,
+  getWishesByInvitationId,
+  parseGuestFromRequest,
+} from '../../lib/supabase';
+
+const runtimeEnv = extractRuntimeEnv(Astro.locals);
+const slug = Astro.params.slug || '';
+const guestParam = Astro.params.guest || '';
+const siteUrl = getSiteUrl(Astro.url.origin, runtimeEnv);
+const viewModel = await getInvitationBySlug(slug, siteUrl, runtimeEnv);
+
+if (!viewModel) {
+  Astro.response.status = 404;
+}
+
+const guestName = parseGuestFromRequest({
+  guestParam,
+  searchParams: Astro.url.searchParams,
+});
+
+const wishes = viewModel
+  ? await getWishesByInvitationId(viewModel.record.id, viewModel.isDemoFallback, runtimeEnv)
+  : [];
+
+const inv = viewModel?.record;
+const pageTitle = inv
+  ? guestName
+    ? `Undangan ${inv.couple_short} — Kepada ${guestName}`
+    : `Undangan Pernikahan ${inv.couple_short}`
+  : 'Undangan Tidak Ditemukan';
+
+const pageDescription = inv
+  ? guestName
+    ? `Kepada Yth. ${guestName}, kami mengundang Anda pada pernikahan ${inv.couple_short} (${inv.date_label_long} · ${inv.city_pair}).`
+    : `Dengan penuh syukur, kami mengundang Anda pada pernikahan ${inv.couple_short} — ${inv.date_label_long} di ${inv.city_pair}.`
+  : 'Tautan undangan pernikahan yang Anda buka belum tersedia atau belum dipublikasikan.';
+
+const ogUrl = `${siteUrl}${Astro.url.pathname}${Astro.url.search}`;
+const ogImage = viewModel ? viewModel.heroOgUrl : `${siteUrl}/images/og-cover.jpg`;
+---
+
+<Layout
+  title={pageTitle}
+  description={pageDescription}
+  ogImage={ogImage}
+  ogUrl={ogUrl}
+>
+  {viewModel ? (
+    <InvitationView
+      viewModel={viewModel}
+      wishes={wishes}
+      guestName={guestName}
+    />
+  ) : (
+    <main class="not-found bg-linen">
+      <div class="container not-found-card">
+        <p class="eyebrow">404</p>
+        <h1 class="display-title">Undangan Tidak Ditemukan</h1>
+        <p class="not-found-copy">
+          Pastikan tautan undangan sudah benar dan status <code>is_published</code> di Supabase telah diaktifkan.
+        </p>
+        <a href="/" class="btn btn-marun">Kembali ke Beranda</a>
+      </div>
+    </main>
+  )}
+</Layout>
+
+<style>
+  .not-found {
+    min-height: 100svh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1.25rem;
+  }
+
+  .not-found-card {
+    max-width: 520px;
+    padding: 2.5rem 2rem;
+    background: var(--linen);
+    border: 1px solid var(--rule-ink);
+    border-top: 3px solid var(--terracotta);
+    text-align: center;
+  }
+
+  .not-found-copy {
+    margin: 1rem 0 1.75rem;
+    color: var(--ink-muted);
+    font-size: 0.94rem;
+  }
+
+  .not-found-copy code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    background: var(--parchment);
+    padding: 0.1rem 0.4rem;
+    border-radius: 3px;
+    color: var(--marun);
+  }
+</style>

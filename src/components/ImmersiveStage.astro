@@ -1,0 +1,826 @@
+---
+import type { InvitationViewModel } from '../lib/types';
+
+interface Props {
+  viewModel: InvitationViewModel;
+  guestName: string;
+}
+
+const { viewModel, guestName } = Astro.props;
+const inv = viewModel.record;
+const displayGuest = guestName || 'Tamu Undangan';
+---
+
+<!--
+  Immersive Scroll-Driven 3D Stage (5 Beats)
+  Beat 0 (0.00-0.18): Gunungan wayang tertutup + nama tamu + tombol Buka Undangan
+  Beat 1 (0.18-0.42): Gunungan terbelah 3D, kamera masuk ke pendopo jam emas
+  Beat 2 (0.42-0.64): Mukadimah & QS. Ar-Rum: 21 tersingkap lewat wipe mask
+  Beat 3 (0.64-0.84): Kamera bergeser membuka potret mempelai 3:4 + tipografi kanan
+  Beat 4 (0.84-1.00): Penanda tanggal monumental menuju hitung mundur & acara
+-->
+<div class="im-wrapper" id="im-stage-wrapper" aria-label={`Perjalanan undangan ${inv.couple_short}`}>
+  <div class="im-sticky" id="beranda">
+    <!-- Lapisan 1: Ruang Dalam Pendopo (bergerak & mendekat mengikuti kamera) -->
+    <div class="im-interior" aria-hidden="true">
+      <img
+        id="im-hero-img"
+        src={viewModel.heroPhotoUrl}
+        alt={`Pendopo pernikahan ${inv.couple_short}`}
+        class="im-hero-img"
+        loading="eager"
+        decoding="async"
+      />
+      <div class="im-sun-beam" id="im-sun-beam"></div>
+      <div class="im-interior-scrim" id="im-interior-scrim"></div>
+    </div>
+
+    <!-- Lapisan 2: Beat 1 — Hero Judul Pendopo (muncul saat pintu terbuka) -->
+    <section class="im-beat im-beat-hero" id="im-beat-hero" aria-label="Pembuka pendopo">
+      <div class="im-hero-copy">
+        <p class="im-kicker">Walimatul Ursy</p>
+        <h2 class="im-hero-title">{inv.couple_short}</h2>
+        <p class="im-hero-meta">{inv.date_label_long} · {inv.city_pair}</p>
+        <p class="im-hero-greeting">
+          Selamat datang, <strong data-guest-target>{displayGuest}</strong>.
+        </p>
+      </div>
+    </section>
+
+    <!-- Lapisan 3: Beat 2 — Mukadimah & Ayat (wipe mask bersih di ruang pendopo) -->
+    <section class="im-beat im-beat-quote" id="im-beat-quote" aria-label="Mukadimah dan ayat">
+      <div class="im-quote-panel">
+        <p class="im-kicker im-kicker--brass">Mukadimah</p>
+        <h2 class="im-basmalah" lang="ar" dir="rtl" role="img" aria-label="Bismillahirrahmanirrahim">﷽</h2>
+        <blockquote class="im-quote-text">
+          “{inv.opening_quote}”
+        </blockquote>
+        <p class="im-quote-cite">{inv.opening_cite}</p>
+      </div>
+    </section>
+
+    <!-- Lapisan 4: Beat 3 — Calon Mempelai (asimetris: potret kiri, tipografi bersih kanan) -->
+    <section class="im-beat im-beat-couple" id="im-beat-couple" aria-label="Calon mempelai">
+      <div class="im-couple-grid">
+        <div class="im-portrait-stage" id="im-portrait-stage">
+          <div class="im-portrait-glass">
+            <div class="im-portrait-frame">
+              <img
+                src={viewModel.couplePhotoUrl}
+                alt={`Potret ${inv.couple_short}`}
+                class="im-portrait-img"
+                loading="eager"
+                decoding="async"
+              />
+            </div>
+            <span class="im-portrait-sheen" aria-hidden="true"></span>
+          </div>
+          <div class="im-portrait-meta">
+            <span>{inv.city_pair}</span>
+            <span>{inv.date_label_short}</span>
+          </div>
+        </div>
+
+        <div class="im-couple-copy">
+          <p class="im-kicker im-kicker--brass">Calon Mempelai</p>
+          <div class="im-person">
+            <span class="im-person-role">Mempelai Wanita</span>
+            <h2 class="im-person-name">{inv.bride_name}</h2>
+            <p class="im-person-parents">{inv.bride_parents}</p>
+            {inv.bride_ig && (
+              <a
+                class="im-person-ig"
+                href={`https://instagram.com/${inv.bride_ig}`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                @{inv.bride_ig}
+              </a>
+            )}
+          </div>
+
+          <div class="im-person-sep" aria-hidden="true">
+            <span class="im-sep-line"></span>
+            <span class="im-sep-amp">&amp;</span>
+            <span class="im-sep-line"></span>
+          </div>
+
+          <div class="im-person">
+            <span class="im-person-role">Mempelai Pria</span>
+            <h2 class="im-person-name">{inv.groom_name}</h2>
+            <p class="im-person-parents">{inv.groom_parents}</p>
+            {inv.groom_ig && (
+              <a
+                class="im-person-ig"
+                href={`https://instagram.com/${inv.groom_ig}`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                @{inv.groom_ig}
+              </a>
+            )}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Lapisan 5: Beat 4 — Penanda Tanggal Monumental (jembatan fisik ke Hitung Mundur) -->
+    <section class="im-beat im-beat-date" id="im-beat-date" aria-label="Menuju hari bahagia">
+      <div class="im-date-copy">
+        <p class="im-kicker im-kicker--brass">InsyaAllah</p>
+        <p class="im-date-monument">{inv.date_label_short}</p>
+        <p class="im-date-full">{inv.date_label_long}</p>
+        <a href="#acara" class="btn btn-brass im-date-cta">Lihat Rangkaian Acara</a>
+      </div>
+    </section>
+
+    <!-- Lapisan 6: Signature Move: gunungan wayang terbelah 3D -->
+    <div class="im-doors-layer" id="im-doors-layer" aria-hidden="false">
+      <!-- Cahaya emas yang merembes dari celah sebelum terbuka -->
+      <div class="im-seam-glow" id="im-seam-glow" aria-hidden="true"></div>
+
+      <div class="im-door im-door-left" id="im-door-left" aria-hidden="true">
+        <img src="/images/gunungan.svg" alt="" width="1552" height="2576" class="im-gunungan" />
+      </div>
+      <div class="im-door im-door-right" id="im-door-right" aria-hidden="true">
+        <img src="/images/gunungan.svg" alt="" width="1552" height="2576" class="im-gunungan" />
+      </div>
+
+      <!-- Teks Beat 0: mengapit gunungan di layar lebar, di bawah gunungan di ponsel -->
+      <div class="im-gate-front" id="im-gate-front">
+        <div class="im-gate-names">
+          <p class="im-gate-kicker">Walimatul Ursy</p>
+          <h1 class="im-gate-title">{inv.couple_short}</h1>
+          <p class="im-gate-date">{inv.date_label_long}<br />{inv.city_pair}</p>
+        </div>
+
+        <div class="im-gate-guest">
+          <div class="im-guest-block">
+            <span class="im-guest-label">Kepada Yth. Bapak/Ibu/Saudara/i</span>
+            <strong class="im-guest-name" data-guest-target>{displayGuest}</strong>
+          </div>
+
+          <button type="button" id="open-gate-btn" class="btn btn-brass im-open-btn">Buka Undangan</button>
+
+          <p class="im-scroll-hint">Gulir perlahan atau ketuk untuk membuka</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Indikator Progres Perjalanan (tipis di sisi kanan) -->
+    <div class="im-progress-rail" aria-hidden="true">
+      <div class="im-progress-fill" id="im-progress-fill"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Anchor cepat untuk navigasi Floating Pill Nav ke ketukan Mempelai -->
+<div id="mempelai" class="im-anchor-mempelai" aria-hidden="true"></div>
+
+<style>
+  .im-wrapper {
+    position: relative;
+    height: 520vh;
+    background: var(--marun-deep);
+    color: var(--linen);
+  }
+
+  .im-sticky {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    width: 100%;
+    overflow: hidden;
+    perspective: 1650px;
+    background: var(--marun-deep);
+  }
+
+  /* Lapisan Ruang Dalam Pendopo */
+  .im-interior {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    z-index: 1;
+  }
+
+  .im-hero-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    transform: scale(1.18);
+    will-change: transform, filter;
+    filter: brightness(0.76) saturate(0.92);
+  }
+
+  .im-sun-beam {
+    position: absolute;
+    inset: -10%;
+    background: radial-gradient(
+      ellipse 56% 62% at 52% 40%,
+      rgba(223, 193, 132, 0.24) 0%,
+      rgba(194, 155, 87, 0.08) 42%,
+      transparent 72%
+    );
+    pointer-events: none;
+    will-change: opacity, transform;
+  }
+
+  .im-interior-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      180deg,
+      rgba(28, 10, 13, 0.52) 0%,
+      rgba(28, 10, 13, 0.26) 44%,
+      rgba(28, 10, 13, 0.78) 100%
+    );
+    will-change: opacity;
+  }
+
+  /* Beat Shared */
+  .im-beat {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5.5rem clamp(1.25rem, 4.5vw, 3.5rem) 6rem;
+    pointer-events: none;
+    opacity: 0;
+    will-change: opacity, transform, clip-path;
+  }
+
+  .im-beat.is-active {
+    pointer-events: auto;
+  }
+
+  .im-kicker {
+    margin: 0 0 0.7rem;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.34em;
+    text-transform: uppercase;
+    color: var(--brass-bright);
+  }
+
+  .im-kicker--brass {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+  }
+
+  .im-kicker--brass::before {
+    content: '';
+    width: 24px;
+    height: 1px;
+    background: var(--brass);
+  }
+
+  /* Beat 1 — Hero */
+  .im-hero-copy {
+    text-align: center;
+    max-width: 820px;
+  }
+
+  .im-hero-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(3.15rem, 9.5vw, 7.6rem);
+    line-height: 0.92;
+    letter-spacing: -0.025em;
+    color: var(--linen);
+    text-shadow: 0 12px 42px rgba(28, 10, 13, 0.52);
+  }
+
+  .im-hero-meta {
+    margin: 1.1rem 0 0;
+    font-size: clamp(0.8rem, 2vw, 0.95rem);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(244, 237, 224, 0.88);
+  }
+
+  .im-hero-greeting {
+    margin: 1.35rem auto 0;
+    max-width: 480px;
+    font-size: clamp(0.96rem, 2.2vw, 1.12rem);
+    color: rgba(244, 237, 224, 0.94);
+  }
+
+  .im-hero-greeting strong {
+    color: var(--brass-bright);
+    font-weight: 600;
+  }
+
+  /* Beat 2 — Mukadimah & Ayat */
+  .im-quote-panel {
+    max-width: 720px;
+    padding: clamp(1.5rem, 3.5vw, 2.5rem) clamp(1.25rem, 4vw, 3rem);
+    border-left: 2px solid var(--brass);
+    background: linear-gradient(90deg, rgba(28, 10, 13, 0.72), rgba(28, 10, 13, 0.42));
+  }
+
+  .im-basmalah {
+    margin: 0 0 1.25rem;
+    font-family: 'Aref Ruqaa', 'Amiri', serif;
+    font-weight: 400;
+    font-size: clamp(2.1rem, 11.3vw, 4.6rem);
+    line-height: 1.45;
+    text-align: center;
+    color: var(--brass-bright);
+  }
+
+  .im-quote-text {
+    margin: 0;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: clamp(1.22rem, 2.5vw, 1.68rem);
+    line-height: 1.5;
+    color: rgba(244, 237, 224, 0.95);
+    max-width: 56ch;
+  }
+
+  .im-quote-cite {
+    margin: 1.15rem 0 0;
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--brass-bright);
+  }
+
+  /* Beat 3 — Calon Mempelai */
+  .im-couple-grid {
+    width: 100%;
+    max-width: 1060px;
+    display: grid;
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    gap: clamp(1.75rem, 5vw, 4.5rem);
+    align-items: center;
+  }
+
+  .im-portrait-stage {
+    --glass: clamp(8px, 1.5vw, 20px);
+    width: 100%;
+    max-width: clamp(120px, (100svh - 14rem) * 0.75 + var(--glass), 450px);
+    justify-self: center;
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+
+  /* Kaca ganda. Tanpa backdrop-filter: clip-path di .im-beat membuat blur tidak menjangkau pendopo */
+  .im-portrait-glass,
+  .im-portrait-frame {
+    padding: var(--glass);
+    border: 1px solid rgba(255, 246, 228, 0.42);
+    background: linear-gradient(
+      135deg,
+      rgba(255, 248, 235, 0.34) 0%,
+      rgba(255, 248, 235, 0.1) 38%,
+      rgba(255, 248, 235, 0.06) 62%,
+      rgba(255, 248, 235, 0.24) 100%
+    );
+  }
+
+  .im-portrait-glass {
+    position: relative;
+    border-radius: calc(10px + var(--glass) * 0.9);
+    box-shadow:
+      inset 0 2px 1px rgba(255, 250, 240, 0.5),
+      inset 0 -3px 2px rgba(28, 10, 13, 0.35),
+      0 32px 68px rgba(0, 0, 0, 0.58);
+  }
+
+  .im-portrait-frame {
+    border-radius: calc(10px + var(--glass) * 0.4);
+    box-shadow:
+      inset 0 1px 1px rgba(255, 250, 240, 0.45),
+      0 6px 16px rgba(0, 0, 0, 0.32);
+  }
+
+  .im-portrait-img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    border-radius: 10px;
+    object-fit: cover;
+    object-position: center top;
+  }
+
+  .im-portrait-sheen {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(118deg, transparent 18%, rgba(255, 250, 240, 0.16) 26%, transparent 38%);
+    pointer-events: none;
+  }
+
+  .im-portrait-meta {
+    display: flex;
+    justify-content: space-between;
+    padding-top: 0.65rem;
+    font-size: 0.68rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(244, 237, 224, 0.72);
+  }
+
+  .im-couple-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 1.05rem;
+    padding-left: clamp(0rem, 2vw, 1rem);
+  }
+
+  .im-person-role {
+    display: block;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--brass-bright);
+    margin-bottom: 0.2rem;
+  }
+
+  .im-person-name {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(1.75rem, 3.6vw, 2.85rem);
+    line-height: 1.04;
+    letter-spacing: -0.015em;
+    color: var(--linen);
+  }
+
+  .im-person-parents {
+    margin: 0.35rem 0 0;
+    font-size: clamp(0.84rem, 1.5vw, 0.94rem);
+    color: rgba(244, 237, 224, 0.8);
+    max-width: 48ch;
+  }
+
+  .im-person-ig {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--brass-bright);
+    text-decoration: none;
+    border-bottom: 1px solid rgba(223, 193, 132, 0.4);
+  }
+
+  .im-person-sep {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    color: var(--brass);
+    max-width: 240px;
+  }
+
+  .im-sep-line {
+    flex: 1;
+    height: 1px;
+    background: rgba(194, 155, 87, 0.38);
+  }
+
+  .im-sep-amp {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.7rem;
+    line-height: 1;
+  }
+
+  /* Beat 4 — Tanggal Monumental */
+  .im-date-copy {
+    text-align: center;
+  }
+
+  .im-date-monument {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(4rem, 13vw, 10rem);
+    line-height: 0.9;
+    letter-spacing: -0.03em;
+    color: var(--linen);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .im-date-full {
+    margin: 0.85rem 0 2rem;
+    font-size: clamp(0.86rem, 2vw, 1rem);
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--brass-bright);
+  }
+
+  /* Lapisan Gunungan 3D */
+  .im-doors-layer {
+    --gh: calc(100svh - 27.5rem);
+    --gt: 4.75rem;
+    --gw: calc(var(--gh) * 0.6025);
+    position: absolute;
+    inset: 0;
+    z-index: 12;
+    transform-style: preserve-3d;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: auto;
+  }
+
+  .im-doors-layer.is-cleared {
+    pointer-events: none;
+  }
+
+  .im-seam-glow {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 140px;
+    transform: translateX(-50%);
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(223, 193, 132, 0.22) 50%,
+      transparent 100%
+    );
+    z-index: 1;
+    pointer-events: none;
+    will-change: opacity, transform;
+  }
+
+  .im-door {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 50.3%;
+    z-index: 2;
+    overflow: hidden;
+    background: linear-gradient(180deg, #3a1118 0%, #1c0a0d 100%);
+    backface-visibility: hidden;
+    will-change: transform;
+  }
+
+  .im-door-left {
+    left: 0;
+    transform-origin: left center;
+  }
+
+  .im-door-right {
+    right: 0;
+    transform-origin: right center;
+  }
+
+  /* 0.6% = kelebihan lebar daun (50.3%), supaya kedua belahan bertemu tepat di tengah */
+  .im-gunungan {
+    position: absolute;
+    top: var(--gt);
+    width: var(--gw);
+    max-width: none;
+    height: var(--gh);
+  }
+
+  .im-door-left .im-gunungan {
+    right: calc(0.6% - var(--gw) / 2);
+  }
+
+  .im-door-right .im-gunungan {
+    left: calc(0.6% - var(--gw) / 2);
+  }
+
+  .im-gate-front {
+    position: relative;
+    z-index: 3;
+    width: min(92vw, 560px);
+    padding-top: 5rem;
+    text-align: center;
+    will-change: opacity, transform;
+  }
+
+  /* Ponsel: teks di bawah gunungan */
+  @media (max-width: 820px) and (orientation: portrait) {
+    .im-gate-names .im-gate-title {
+      font-size: clamp(2.5rem, 12vw, 4.6rem);
+    }
+
+    .im-gate-front {
+      padding-top: 0;
+      margin-top: calc(var(--gt) + var(--gh) + 0.9rem);
+      align-self: flex-start;
+    }
+
+    .im-gate-guest .im-scroll-hint,
+    .im-gate-names .im-gate-kicker {
+      display: none;
+    }
+
+    .im-gate-guest .im-guest-block {
+      margin: 1.1rem 0 1rem;
+    }
+  }
+
+  @media (min-width: 821px), (orientation: landscape) {
+    .im-doors-layer {
+      --gh: min(100svh - 9.5rem, 54vw);
+      --gt: calc((100svh - var(--gh)) / 2 - 0.3rem);
+    }
+
+    .im-gate-front {
+      width: 100%;
+      padding: 0 clamp(1rem, 4vw, 4rem);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) var(--gw) minmax(0, 1fr);
+      align-items: center;
+    }
+
+    .im-gate-names {
+      padding-right: clamp(0.75rem, 2.5vw, 2.5rem);
+      text-align: right;
+    }
+
+    .im-gate-guest {
+      grid-column: 3;
+      padding-left: clamp(0.75rem, 2.5vw, 2.5rem);
+      text-align: left;
+    }
+
+    .im-gate-names .im-gate-title {
+      font-size: clamp(2.2rem, 7vw, 6.4rem);
+    }
+
+    .im-gate-guest .im-guest-block {
+      margin-top: 0;
+    }
+  }
+
+  .im-gate-kicker {
+    margin: 0 0 0.7rem;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.34em;
+    text-transform: uppercase;
+    color: var(--brass-bright);
+  }
+
+  .im-gate-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(3.15rem, 10vw, 6.2rem);
+    line-height: 0.92;
+    letter-spacing: -0.025em;
+    color: var(--linen);
+    text-shadow: 0 8px 34px rgba(0, 0, 0, 0.65);
+  }
+
+  .im-gate-date {
+    margin: 0.9rem 0 0;
+    font-size: clamp(0.8rem, 2vw, 0.92rem);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgba(244, 237, 224, 0.8);
+  }
+
+  .im-guest-block {
+    margin: 2rem 0 1.65rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .im-guest-label {
+    font-size: 0.74rem;
+    letter-spacing: 0.12em;
+    color: rgba(244, 237, 224, 0.7);
+  }
+
+  .im-guest-name {
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 5.2vw, 2.35rem);
+    font-weight: 600;
+    line-height: 1.15;
+    color: var(--brass-bright);
+    word-break: break-word;
+    text-shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
+  }
+
+  .im-open-btn {
+    min-height: 48px;
+    padding-inline: 1.85rem;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+  }
+
+  .im-scroll-hint {
+    margin: 1rem 0 0;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    color: rgba(244, 237, 224, 0.74);
+  }
+
+  /* Tipis progress rail */
+  .im-progress-rail {
+    position: absolute;
+    top: 50%;
+    right: clamp(0.65rem, 2vw, 1.5rem);
+    transform: translateY(-50%);
+    width: 2px;
+    height: 112px;
+    background: rgba(223, 193, 132, 0.2);
+    z-index: 20;
+    overflow: hidden;
+  }
+
+  .im-progress-fill {
+    width: 100%;
+    height: 100%;
+    background: var(--brass-bright);
+    transform-origin: top center;
+    transform: scaleY(0);
+    will-change: transform;
+  }
+
+  /* Invisible anchor pointing to Beat 3 (Calon Mempelai) */
+  .im-anchor-mempelai {
+    position: relative;
+    top: -185vh;
+    height: 1px;
+    pointer-events: none;
+  }
+
+  /* Phone Shot List (tersendiri — fokus satu elemen per layar, teks rapi di bawah) */
+  @media (max-width: 820px) {
+    .im-wrapper {
+      height: 460vh;
+    }
+
+    .im-beat {
+      padding: 4.5rem 1.25rem 5.2rem;
+    }
+
+    .im-couple-grid {
+      grid-template-columns: 1fr;
+      gap: 1.15rem;
+      max-width: 420px;
+      text-align: center;
+    }
+
+    .im-portrait-stage {
+      max-width: clamp(120px, (100svh - 34.5rem) * 0.75 + var(--glass), 230px);
+    }
+
+    .im-couple-copy {
+      padding-left: 0;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    .im-kicker--brass::before {
+      display: none;
+    }
+
+    .im-person-name {
+      font-size: clamp(1.5rem, 5.8vw, 1.95rem);
+    }
+
+    .im-person-parents {
+      font-size: 0.8rem;
+      line-height: 1.45;
+      margin-top: 0.2rem;
+    }
+
+    .im-person-ig {
+      min-height: 44px;
+      font-size: 0.78rem;
+    }
+
+    .im-person-sep {
+      width: 140px;
+    }
+
+    .im-sep-amp {
+      font-size: 1.35rem;
+    }
+
+    .im-progress-rail {
+      display: none;
+    }
+  }
+
+  @media (max-height: 760px) and (max-width: 820px) {
+    .im-portrait-stage {
+      max-width: clamp(120px, (100svh - 30.5rem) * 0.75 + var(--glass), 230px);
+    }
+
+    .im-person-sep,
+    .im-portrait-meta {
+      display: none;
+    }
+  }
+</style>

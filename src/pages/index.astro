@@ -1,0 +1,118 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { extractRuntimeEnv, getDefaultSlug, getSiteUrl } from '../lib/supabase';
+
+const runtimeEnv = extractRuntimeEnv(Astro.locals);
+const defaultSlug = getDefaultSlug(runtimeEnv);
+const siteUrl = getSiteUrl(Astro.url.origin, runtimeEnv);
+const ogImage = `${siteUrl}/images/og-cover.jpg`;
+const ogUrl = `${siteUrl}/`;
+---
+
+<Layout
+  title="Undangan Pernikahan Digital — MOP"
+  description="Platform undangan pernikahan digital modern dengan pembuka gunungan wayang 3D, URL tamu personal dan ucapan doa."
+  ogImage={ogImage}
+  ogUrl={ogUrl}
+>
+  <main class="landing bg-linen">
+    <div class="container landing-card">
+      <img src="/images/gunungan.svg" alt="" width="1552" height="2576" class="landing-gunungan" />
+      <p class="eyebrow">Undangan Digital</p>
+      <h1 class="display-title">Undangan MOP</h1>
+      <p class="landing-copy">
+        Ringan dibuka di peramban dalam WhatsApp, mendukung nama tamu otomatis melalui tautan slug, dan menyimpan untaian doa langsung ke Supabase.
+      </p>
+
+      <div class="landing-links">
+        <a href={`/${defaultSlug}/to=al`} class="btn btn-marun">
+          Buka Contoh: /{defaultSlug}/to=al
+        </a>
+        <a href={`/${defaultSlug}?to=Budi+Santoso`} class="btn btn-outline-ink">
+          Uji Format: /{defaultSlug}?to=Budi+Santoso
+        </a>
+      </div>
+
+      <div class="landing-hint">
+        <p>Format tautan dinamis yang didukung:</p>
+        <ul>
+          <li><code>/{defaultSlug}/to=al</code></li>
+          <li><code>/{defaultSlug}?to=Budi+Santoso</code></li>
+          <li><code>/{defaultSlug}#to=Keluarga+Ahmad</code></li>
+        </ul>
+      </div>
+    </div>
+  </main>
+</Layout>
+
+<style>
+  .landing {
+    min-height: 100svh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2.5rem 1.25rem;
+  }
+
+  .landing-card {
+    max-width: 620px;
+    padding: clamp(2.25rem, 5vw, 3.75rem) clamp(1.5rem, 4vw, 3rem);
+    background: var(--linen);
+    border: 1px solid var(--rule-ink);
+    border-top: 3px solid var(--brass);
+    text-align: center;
+  }
+
+  .landing-gunungan {
+    display: block;
+    width: 72px;
+    height: auto;
+    margin: 0 auto 1.1rem;
+  }
+
+  .landing-copy {
+    margin: 1rem auto 2rem;
+    max-width: 470px;
+    color: var(--ink-muted);
+    font-size: 0.96rem;
+  }
+
+  .landing-links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    max-width: 360px;
+    margin: 0 auto 2rem;
+  }
+
+  .landing-hint {
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--rule-ink);
+    font-size: 0.84rem;
+    color: var(--ink-muted);
+  }
+
+  .landing-hint p {
+    margin: 0 0 0.65rem;
+    font-weight: 600;
+    color: var(--marun);
+  }
+
+  .landing-hint ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .landing-hint code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.82rem;
+    padding: 0.15rem 0.5rem;
+    background: var(--parchment);
+    border-radius: 4px;
+    color: var(--marun);
+  }
+</style>

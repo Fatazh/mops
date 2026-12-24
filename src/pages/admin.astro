@@ -1,0 +1,59 @@
+---
+import Layout from '../layouts/Layout.astro';
+import AdminPanel from '../components/AdminPanel.svelte';
+import { isPublicKey } from '../lib/admin';
+import {
+  extractRuntimeEnv,
+  getSiteUrl,
+  getStorageBucket,
+  getSupabaseKey,
+  getSupabaseUrl,
+} from '../lib/supabase';
+
+const runtimeEnv = extractRuntimeEnv(Astro.locals);
+const siteUrl = getSiteUrl(Astro.url.origin, runtimeEnv);
+const supabaseUrl = getSupabaseUrl(runtimeEnv);
+const supabaseKey = getSupabaseKey(runtimeEnv);
+const ready = Boolean(supabaseUrl) && isPublicKey(supabaseKey);
+
+Astro.response.headers.set('X-Robots-Tag', 'noindex');
+---
+
+<Layout
+  title="Admin Undangan"
+  description="Kelola data undangan."
+  ogImage={`${siteUrl}/images/og-cover.jpg`}
+  ogUrl={`${siteUrl}/admin`}
+>
+  <main class="admin">
+    {ready ? (
+      <AdminPanel
+        client:only="svelte"
+        supabaseUrl={supabaseUrl}
+        supabaseKey={supabaseKey}
+        bucket={getStorageBucket(runtimeEnv)}
+        siteUrl={siteUrl}
+      >
+        <p slot="fallback" class="message">
+          Memuat admin. Jika tulisan ini tidak hilang, muat ulang halaman atau jalankan ulang server.
+        </p>
+      </AdminPanel>
+    ) : (
+      <p class="message">
+        Admin belum bisa dibuka. Isi <code>SUPABASE_URL</code> dan <code>SUPABASE_KEY</code> dengan key <strong>publishable/anon</strong>, bukan secret.
+      </p>
+    )}
+  </main>
+</Layout>
+
+<style>
+  .admin {
+    min-height: 100svh;
+  }
+
+  .message {
+    max-width: 60ch;
+    margin: 0;
+    padding: 2rem clamp(1.25rem, 4.5vw, 3rem);
+  }
+</style>
