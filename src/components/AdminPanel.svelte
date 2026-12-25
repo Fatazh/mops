@@ -39,6 +39,8 @@
     { field: 'detail_photo', label: 'Foto detail di Jejak Cerita (4:3)', fallback: '/images/detail-melati.webp' },
   ];
 
+  const GALLERY_MAX = 20;
+
   function fail(text: string) {
     notice = { ok: false, text };
   }
@@ -113,6 +115,41 @@
     );
   }
 
+  /** Path di Storage, atau null bila unggahan ditolak. Melempar bila berkas bukan gambar. */
+  async function putPhoto(file: File, name: string): Promise<string | null> {
+    const blob = await compress(file);
+    // shortcut: foto lama tetap di Storage, hapus manual di dashboard bila kuota penuh
+    const path = `${form.slug}/${name}-${Date.now()}.jpg`;
+    const { error } = await supabase.storage
+      .from(bucket)
+      .upload(path, blob, { contentType: 'image/jpeg', cacheControl: '31536000' });
+    return error ? null : path;
+  }
+
+  async function uploadGallery(event: Event) {
+    const input = event.currentTarget as HTMLInputElement;
+    const files = [...(input.files ?? [])];
+    input.value = '';
+    const gallery = form.gallery;
+    if (!files.length || !gallery) return;
+    if (gallery.length + files.length > GALLERY_MAX) return fail(`Galeri paling banyak ${GALLERY_MAX} foto.`);
+    busy = true;
+    const failed: string[] = [];
+    for (const [i, file] of files.entries()) {
+      notice = { ok: true, text: `Mengunggah foto ${i + 1} dari ${files.length}` };
+      const path = await putPhoto(file, 'galeri').catch(() => null);
+      if (path) gallery.push(path);
+      else failed.push(file.name);
+    }
+    busy = false;
+    if (failed.length) fail(`Gagal diunggah: ${failed.join(', ')}. Foto lain sudah masuk, tekan Simpan.`);
+    else notice = { ok: true, text: 'Foto galeri terunggah. Tekan Simpan agar tampil di undangan.' };
+  }
+
+  function movePhoto(from: number, to: number) {
+    form.gallery!.splice(to, 0, ...form.gallery!.splice(from, 1));
+  }
+
   async function upload(event: Event, name: string, apply: (path: string) => void) {
     const input = event.currentTarget as HTMLInputElement;
     const file = input.files?.[0];
@@ -120,13 +157,8 @@
     busy = true;
     notice = null;
     try {
-      const blob = await compress(file);
-      // shortcut: foto lama tetap di Storage, hapus manual di dashboard bila kuota penuh
-      const path = `${form.slug}/${name}-${Date.now()}.jpg`;
-      const { error } = await supabase.storage
-        .from(bucket)
-        .upload(path, blob, { contentType: 'image/jpeg', cacheControl: '31536000' });
-      if (error) {
+      const path = await putPhoto(file, name);
+      if (!path) {
         fail('Foto gagal diunggah. Periksa koneksi atau masuk kembali.');
       } else {
         apply(path);
@@ -177,7 +209,9 @@
         hero_photo: rest.hero_photo,
         couple_photo: rest.couple_photo,
         detail_photo: rest.detail_photo,
-        song: rest.song, // undefined (kolom belum ada) tidak ikut terkirim
+        // undefined (kolom belum ada) tidak ikut terkirim
+        song: rest.song,
+        gallery: rest.gallery,
         bride_name: rest.bride_name,
         bride_parents: rest.bride_parents,
         groom_name: rest.groom_name,
@@ -260,6 +294,7 @@
       <a href="#umum">Umum</a>
       <a href="#mempelai">Mempelai</a>
       <a href="#foto">Foto</a>
+      <a href="#galeri">Galeri</a>
       <a href="#lagu">Lagu</a>
       <a href="#acara">Acara</a>
       <a href="#cerita">Cerita</a>
@@ -303,6 +338,33 @@
             {@render photoInput(p.label, photoUrl(form[p.field], p.fallback), p.field, (path) => (form[p.field] = path))}
           {/each}
         </div>
+      </section>
+
+      <section id="galeri">
+        <h2>Galeri</h2>
+        {#if form.gallery === undefined}
+          <p class="notice is-error">Kolom galeri belum ada di database. Jalankan SQL ini di Supabase, lalu muat ulang halaman:</p>
+          <code>alter table public.invitations add column if not exists gallery jsonb not null default '[]'::jsonb;</code>
+        {:else}
+          <p class="lead">Pilih beberapa foto sekaligus, paling banyak {GALLERY_MAX}. Foto tampil utuh tanpa dipotong; foto tegak 3:4 paling pas. Tekan Simpan setelah selesai.</p>
+          <label>
+            Tambah foto galeri
+            <input type="file" accept="image/*" multiple disabled={busy} onchange={uploadGallery} />
+          </label>
+          <ol class="gallery">
+            {#each form.gallery as path, i (path)}
+              <li>
+                <img src={photoUrl(path)} alt={`Foto galeri ${i + 1}`} loading="lazy" />
+                <div class="actions">
+                  <button type="button" class="btn btn-outline-ink" disabled={i === 0} aria-label={`Majukan foto ${i + 1}`} onclick={() => movePhoto(i, i - 1)}>Maju</button>
+                  <button type="button" class="btn btn-outline-ink danger" aria-label={`Hapus foto ${i + 1}`} onclick={() => form.gallery!.splice(i, 1)}>Hapus</button>
+                </div>
+              </li>
+            {:else}
+              <li class="lead">Belum ada foto. Bagian galeri belum tampil di undangan.</li>
+            {/each}
+          </ol>
+        {/if}
       </section>
 
       <section id="lagu">
@@ -599,11 +661,45 @@
     object-fit: contain;
   }
 
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 1.25rem 1rem;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .gallery li.lead {
+    grid-column: 1 / -1;
+  }
+
+  .gallery img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    margin-bottom: 0.5rem;
+    border-radius: 6px;
+    background: var(--parchment);
+    object-fit: contain;
+  }
+
+  .gallery .btn {
+    flex: 1;
+    padding-inline: 0.5rem;
+  }
+
+  code {
+    overflow-wrap: anywhere;
+  }
+
   audio {
     width: 100%;
   }
 
   .photo input,
+  #galeri input,
   #lagu input {
     padding: 0.35rem;
     font-size: 0.85rem;

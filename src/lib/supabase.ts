@@ -164,6 +164,7 @@ function mapInvitationRow(row: Record<string, unknown>): InvitationRecord {
     couple_photo: String(row.couple_photo || ''),
     detail_photo: String(row.detail_photo || ''),
     song: String(row.song || ''),
+    gallery: Array.isArray(row.gallery) ? row.gallery.filter((item) => typeof item === 'string' && item) : [],
     bride_name: String(row.bride_name || ''),
     bride_parents: String(row.bride_parents || ''),
     groom_name: String(row.groom_name || ''),
@@ -211,6 +212,7 @@ function buildViewModel(
     heroOgUrl,
     couplePhotoUrl,
     detailPhotoUrl,
+    galleryUrls: (record.gallery ?? []).map((item) => resolvePhotoUrl(item, '', runtimeEnv)).filter(Boolean),
     songUrl: resolvePhotoUrl(record.song, '', runtimeEnv),
     isDemoFallback,
   };

@@ -32,6 +32,8 @@ export interface InvitationRecord {
   detail_photo: string;
   /** Tidak ada selama kolom song belum dibuat di Supabase */
   song?: string;
+  /** Tidak ada selama kolom gallery belum dibuat di Supabase */
+  gallery?: string[];
   bride_name: string;
   bride_parents: string;
   groom_name: string;
@@ -48,6 +50,7 @@ export interface InvitationViewModel {
   couplePhotoUrl: string;
   detailPhotoUrl: string;
   songUrl: string;
+  galleryUrls: string[];
   isDemoFallback: boolean;
 }
 
